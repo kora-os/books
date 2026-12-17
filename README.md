@@ -10,8 +10,8 @@ Raspberry Pi in the spirit of the home computers:
   from power-on to a system call and back.
 
 Both are at the planning stage: [plan.md](plan.md) has the outlines, with what
-can be written today and what waits for KoraOS. There are no chapters yet, only
-a sample spread of each to settle how the books look.
+can be written today and what waits for KoraOS. So far there is a draft of one
+chapter of the internals, system calls, and a sample spread of the guide.
 
 KoraOS itself is in [kora-os/kora](https://github.com/kora-os/kora).
 
@@ -24,7 +24,7 @@ The books are written in [Typst](https://typst.app) (0.15 or later; on a Mac,
 ./build.sh
 ```
 
-This writes two PDFs of each sample to `build/`: `wheel-art.pdf` and
+This writes two PDFs of each to `build/`: `wheel-art.pdf` and
 `system-calls.pdf` at the book's size, and the same with `-print` in the name,
 which add the 0.125 in of bleed that Amazon KDP asks for.
 

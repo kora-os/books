@@ -52,6 +52,8 @@
   show heading.where(level: 2): set text(size: 14.25pt)
   show heading.where(level: 2): set block(above: 15pt, below: 12pt)
 
+  // "Listing 11.2" in the text looks like the text.
+  show ref: set text(fill: ink)
   // Figures and listings are numbered within their chapter: 11.1, 11.2.
   set figure(numbering: n => [#number.#n], gap: 7pt)
   show figure: set align(left)
@@ -109,21 +111,22 @@
 )
 
 // An excerpt: labels in bold, comments in amber.
-#let listing(source, caption) = figure(
+// `side` is whose code it is: the kernel's on blue, a program's on amber.
+#let listing(source, caption, side: program, size: 9.75pt) = figure(
   kind: "listing",
   supplement: [Listing],
   caption: caption,
-  block(width: 100%, fill: program.pale, inset: (x: 12pt, y: 11pt), {
+  block(width: 100%, fill: side.pale, inset: (x: 12pt, y: 11pt), breakable: false, {
     set align(left)
-    set text(size: 9.75pt)
-    set par(leading: line-height(15pt))
+    set text(size: size)
+    set par(leading: line-height(1.54 * size))
     show raw.line: it => {
       let comment = it.text.position("//")
-      if it.text.ends-with(":") {
+      if it.text.ends-with(":") and not it.text.starts-with(" ") {
         text(..semibold(mono), it.text)
       } else if comment != none {
         it.text.slice(0, comment)
-        text(fill: rgb("#8A4700"), it.text.slice(comment))
+        text(fill: if side == kernel { kernel.text } else { rgb("#8A4700") }, it.text.slice(comment))
       } else { it.body }
     }
     source
@@ -134,6 +137,7 @@
 #let design-decision(title, gain: none, cost: none) = block(
   width: 100%,
   stroke: 1.5pt + kernel.strong,
+  breakable: false,
   {
     set text(font: sans, size: 9.75pt)
     set par(leading: line-height(13.9pt))
@@ -150,3 +154,66 @@
     ))
   },
 )
+
+// A line or two of code to type, inside the text or a step.
+#let snippet(source, side: program) = block(width: 100%, fill: side.pale, inset: (x: 10.5pt, y: 8pt), above: 7pt, breakable: false, {
+  set text(size: 9pt)
+  set par(leading: line-height(14pt))
+  source
+})
+
+// What KoraOS or a tool prints: white on navy, like a terminal.
+#let output(source, size: 8.6pt) = block(width: 100%, fill: navy, inset: (x: 12pt, y: 10pt), breakable: false, {
+  set text(fill: white, size: size)
+  set par(leading: line-height(1.55 * size))
+  source
+})
+
+// A table with a rule below its header, `fills` colouring its rows.
+#let plain-table(columns: auto, fills: (), header, ..cells) = {
+  set text(font: sans, size: 9.75pt)
+  set par(leading: line-height(13.9pt))
+  show table.cell.where(y: 0): set text(weight: 700, fill: grey)
+  table(
+    columns: columns,
+    inset: (x: 7.5pt, y: 5.5pt),
+    align: left + horizon,
+    stroke: (x, y) => if y == 0 { (bottom: 1.5pt + navy) } else { (bottom: 0.75pt + rule-grey) },
+    fill: (x, y) => if y > 0 and fills.len() >= y { fills.at(y - 1) },
+    table.header(..header),
+    ..cells,
+  )
+}
+
+// Numbered steps down the page, each with its number in an amber square:
+// amber, because here it is the reader who acts.
+#let steps(..items) = {
+  set par(spacing: line-height(15.75pt) + 6pt)
+  for (i, it) in items.pos().enumerate() { block(above: 11pt, below: 11pt, breakable: false, grid(
+    columns: (19.5pt, 1fr),
+    column-gutter: 10.5pt,
+    box(width: 19.5pt, height: 19.5pt, fill: program.bright, align(center + horizon, text(
+      size: 11.25pt,
+      fill: navy,
+      ..semibold(mono),
+    )[#(i + 1)])),
+    pad(top: 3pt, it),
+  )) }
+}
+
+// Something to do at the machine, at the end of a chapter.
+#let try-it(..items) = block(width: 100%, stroke: 1.5pt + program.strong, breakable: false, {
+  set text(font: sans, size: 9.75pt)
+  set par(leading: line-height(13.9pt), spacing: line-height(13.9pt) + 5pt)
+  show raw.where(block: false): set text(size: 1em)
+  block(width: 100%, fill: program.bright, inset: (x: 11pt, y: 6.5pt), below: 0pt, text(
+    size: 10.5pt,
+    fill: navy,
+    ..semibold(sans),
+  )[Try it])
+  block(inset: (x: 11pt, top: 9.5pt, bottom: 11pt), above: 0pt, enum(
+    spacing: 7pt,
+    numbering: n => text(weight: 700, fill: program.text)[#n],
+    ..items,
+  ))
+})
