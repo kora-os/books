@@ -230,6 +230,8 @@ kernel to put a file's details there:
 
 #listing(
   ```
+  #include "libk/koraos.h"
+
   #define CODE 0x40000000  // kernel code, on QEMU's virt machine
 
   int main(int argc, char **argv) {
@@ -357,6 +359,10 @@ in QEMU, with a thread on core 1 that calls `getpid()` in a loop, as fast as it 
 main program on core 0 forbids and then counts to sixty million. The number of
 calls that core 1 completed in that time was zero.
 
+There is one catch. If the program that called `forbid()` sleeps or waits, the
+lock is let go like any other, and taken back when the program runs again. What
+it was protecting may have changed in between.
+
 It is a blunt tool, for reading a list in the kernel's memory that must not
 change under your eyes. Chapter 13 shows when it is the right one.
 
@@ -368,12 +374,12 @@ be running at that moment, on another core, with the registers of that core in
 use. Nobody can stop it safely from outside.
 
 So nobody does. `kill()` only leaves a mark on the victim's threads, and each
-thread finds its own mark. It looks in two places. One is at the start of every
-trap, before anything else is done for it. The other is at the end, in
+thread finds its own mark. It looks in two places. One is on the way
+in, right after the lock is taken and before its request is looked at. The other is at the end, in
 `sched_preempt_check()`, step 8 of our round trip, which every return from the
 kernel passes. A thread that makes no calls at all still has its core's clock
 tick a hundred times a second, and a tick comes back the same way. So a
-condemned thread has ten milliseconds left, more or less.
+condemned thread runs its own code for one more tick at most: ten milliseconds.
 
 By step 8 the thread has already given the lock back, in step 7. To die it takes
 it once more, because ending a thread changes the kernel's tables like any other
@@ -391,8 +397,8 @@ exception:
   fills: (program.pale,),
   ([Class], [What the program did], [What the kernel does]),
   [`0x15`], [`svc`: a system call], [`syscall_handle()`],
-  [`0x07`], [Its first floating-point instruction since its turn began],
-    [Loads its floating-point registers and lets it try again],
+  [`0x07`], [A floating-point instruction, while the registers are not its
+    own], [Gives it the registers and lets it try again],
   [The rest], [Something wrong: a bad address, an instruction that does not
     exist], [Runs the program's fault handler if it set one, or ends the program],
 )
@@ -506,7 +512,7 @@ on each core and lets every one of them answer:
   int main(void) {
       printf("main runs on core %d\n", getcore());
       for (int core = 0; core < 4; core++) {
-          long answer;
+          long answer = -1;
           int tid = thread_create(whereami, NULL, core);
           thread_join(tid, &answer);
           printf("thread %d ran on core %ld\n", tid, answer);
