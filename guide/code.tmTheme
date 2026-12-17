@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The guide's listings: words of the language in coral, numbers in teal. -->
+<plist version="1.0">
+<dict>
+  <key>name</key><string>KoraOS user guide</string>
+  <key>settings</key>
+  <array>
+    <dict><key>settings</key><dict><key>foreground</key><string>#1B1D2B</string></dict></dict>
+    <dict>
+      <key>scope</key><string>keyword - keyword.operator, storage.type.function, keyword.operator.logical</string>
+      <key>settings</key><dict><key>foreground</key><string>#D63A2C</string></dict>
+    </dict>
+    <dict>
+      <key>scope</key><string>constant.numeric</string>
+      <key>settings</key><dict><key>foreground</key><string>#0B7A72</string></dict>
+    </dict>
+  </array>
+</dict>
+</plist>
