@@ -9,9 +9,9 @@ Two books, planned now and written as KoraOS gets there:
   built that way. For someone who can read C and wants to understand a whole
   computer.
 
-A sample spread of each has been drawn: wheel art for the guide, system calls
-for the internals. They come here when they are rebuilt (see
-[First steps](#first-steps)).
+There is a sample spread of each: [wheel art](guide/wheel-art.typ) for the
+guide, [system calls](internals/system-calls.typ) for the internals.
+`./build.sh` makes their PDFs.
 
 Each chapter says whether KoraOS is ready for it:
 
@@ -272,10 +272,10 @@ names the KoraOS release it describes.
   trademarks, "Spirograph" among them. Check the Raspberry Pi trademark rules
   before that name goes on a cover.
 
-**Tools.** Typst is the candidate: plain text that reviews well in a pull
-request, real page layout, a free program. Affinity gives a designer more
-freedom, but its files cannot be reviewed or built in CI. The first test is
-to rebuild the two sample spreads in it.
+**Tools.** Typst: plain text that reviews well in a pull request, real page
+layout, a free program. The two sample spreads are built with it, bleed
+included. Affinity gives a designer more freedom, but its files cannot be
+reviewed or built in CI.
 
 **Listings are tested.** Each program in the guide is a file, typed into
 KoraOS in QEMU by `scripts/screenshots.py`, which takes its picture too. A
@@ -284,7 +284,6 @@ listing that stops working fails CI.
 ## First steps
 
 1. Agree on the outlines and the look.
-2. Rebuild the two spreads in Typst; order a proof of
-   a short sample in both inks.
+2. Order a proof of a short sample in both inks.
 3. Write one whole chapter of each: wheel art, and system calls.
 4. Write the chapters marked ready, the internals first.
