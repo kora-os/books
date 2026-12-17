@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the sample spreads into build/: one PDF at the book's size for
+# Builds the chapters into build/: one PDF at the book's size for
 # reading, and one with bleed, the interior file KDP wants.
 set -eu
 cd "$(dirname "$0")"

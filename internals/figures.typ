@@ -132,3 +132,100 @@
   let special = ("sp", "elr", "spsr").map(name => (name, kernel.strong, white, true))
   cells(17, general + special)
 }
+
+// The numbers from 0 up, 16 to a row, with what each row is for. `used` are
+// (first, last) pairs; `highlight` marks one number.
+#let number-map(rows, used: (), highlight: none) = {
+  let taken(n) = used.any(((first, last)) => first <= n and n <= last)
+  let cell(n) = {
+    let (fill, on) = if n == highlight { (program.bright, navy) } else if taken(n) { (kernel.strong, white) } else { (white, grey) }
+    box(width: 100%, height: 17.5pt, fill: fill, stroke: if fill == white { 0.75pt + rule-grey }, align(center + horizon, text(
+      size: 7.8pt,
+      fill: on,
+      ..if fill == white { (font: mono) } else { semibold(mono) },
+    )[#n]))
+  }
+  grid(
+    columns: (1fr,) * 16 + (112pt,),
+    column-gutter: (1.5pt,) * 15 + (9pt,),
+    row-gutter: 3pt,
+    align: left + horizon,
+    ..rows.enumerate().map(((r, label)) => {
+      let name = {
+        set text(font: sans, size: 9pt, fill: navy)
+        set par(leading: line-height(10.5pt))
+        label
+      }
+      range(16).map(i => cell(r * 16 + i)) + (name,)
+    }).flatten(),
+  )
+}
+
+// Programs on their cores over time. Each lane is (name, spans); a span is
+// (length, kind, label) with kind "program", "kernel", "waits" or "asleep".
+#let timeline(lanes, marks: ()) = {
+  let name-width = 62pt
+  let height = 27pt
+  let gap = 12pt
+  let top-room = 4pt
+  layout(size => {
+    let total = lanes.at(0).at(1).map(span => span.at(0)).sum()
+    let unit = (size.width - name-width) / total
+    let full = top-room + lanes.len() * height + (lanes.len() - 1) * gap
+    block(width: 100%, height: full + 20pt, {
+      set align(left + top)
+      set text(font: sans, size: 9pt)
+      for (l, (name, spans)) in lanes.enumerate() {
+        let y = top-room + l * (height + gap)
+        place(dy: y, box(height: height, width: name-width - 6pt, align(horizon, {
+          set par(leading: line-height(12pt))
+          name
+        })))
+        let x = name-width
+        for (length, kind, label) in spans {
+          let look = (
+            program: (fill: program.bright, on: navy, stroke: none),
+            kernel: (fill: kernel.strong, on: white, stroke: none),
+            waits: (fill: white, on: kernel.text, stroke: (paint: kernel.strong, thickness: 1.1pt, dash: (3pt, 2.5pt))),
+            asleep: (fill: rgb("#EEF0F5"), on: grey, stroke: none),
+          ).at(kind)
+          place(dx: x + 0.75pt, dy: y, box(
+            width: length * unit - 1.5pt,
+            height: height,
+            fill: look.fill,
+            stroke: look.stroke,
+            align(center + horizon, text(fill: look.on, size: 8.6pt, ..semibold(sans), label)),
+          ))
+          x += length * unit
+        }
+      }
+      for (at, label) in marks {
+        let x = name-width + at * unit
+        place(line(start: (x, 0pt), end: (x, full + 4pt), stroke: (paint: navy, thickness: 1.1pt, dash: (2pt, 2pt))))
+        place(dx: x - 60pt, dy: full + 7pt, box(width: 120pt, align(center, text(fill: navy, label))))
+      }
+    })
+  })
+}
+
+// The address space as uptr_ok sees it.
+#let pointer-check() = {
+  let column(width, name, fill, on, verdict, good, then) = (width: width, cell: {
+    set align(center)
+    box(width: 100%, height: 30pt, fill: fill, stroke: if fill == white { 0.75pt + rule-grey }, align(horizon, text(fill: on, ..semibold(sans), name)))
+    v(5pt, weak: true)
+    text(fill: if good { kernel.text } else { program.text }, ..semibold(sans), verdict)
+    v(4pt, weak: true)
+    text(fill: grey, then)
+  })
+  let columns = (
+    column(46pt, [0], white, navy, [Refused], false, []),
+    column(84pt, [Code], kernel.pale, navy, [Passes], true, [A write stops the machine]),
+    column(1fr, [RAM], kernel.strong, white, [Passes], true, [A write goes in, whoever the memory belongs to]),
+    column(84pt, [Devices], program.bright, navy, [Passes], true, [A write is an order to a device]),
+    column(62pt, [4 GB and above], white, navy, [Refused], false, []),
+  )
+  set text(font: sans, size: 9pt, fill: navy)
+  set par(leading: line-height(12pt))
+  grid(columns: columns.map(c => c.width), column-gutter: 2pt, align: top, ..columns.map(c => c.cell))
+}

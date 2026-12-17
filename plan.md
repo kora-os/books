@@ -9,8 +9,8 @@ Two books, planned now and written as KoraOS gets there:
   built that way. For someone who can read C and wants to understand a whole
   computer.
 
-There is a sample spread of each: [wheel art](guide/wheel-art.typ) for the
-guide, [system calls](internals/system-calls.typ) for the internals.
+Written so far: a sample spread of the guide, [wheel art](guide/wheel-art.typ),
+and a draft chapter of the internals, [system calls](internals/system-calls.typ).
 `./build.sh` makes their PDFs.
 
 Each chapter says whether KoraOS is ready for it:
@@ -234,8 +234,11 @@ the 60% royalty rate.
 | Internals, 360 pages | Premium colour | £22.38 | £37.30 |
 | Internals, 360 pages | Standard colour | £10.57 | £17.62 |
 
-- **Design for standard colour, and order one proof in each ink** before
-  deciding. The large flat areas of the user guide are the risk.
+- **Standard colour** is the choice (2026-12-17): premium doubles the price.
+  The large flat areas of the user guide are what to look at in the sample.
+- **One sample copy, when a book is ready to submit.** Until then, pages are
+  read on screen and on a colour laser printer: `build/*.pdf` at "actual size"
+  on A4.
 - 8 x 10 in exists only as a paperback. 7 x 10 in can also be a hardcover, in
   premium colour.
 - Colour that runs off the page needs 0.125 in of bleed. The inside margin is
@@ -283,7 +286,8 @@ listing that stops working fails CI.
 
 ## First steps
 
-1. Agree on the outlines and the look.
-2. Order a proof of a short sample in both inks.
-3. Write one whole chapter of each: wheel art, and system calls.
-4. Write the chapters marked ready, the internals first.
+1. Write one whole chapter of each, system calls first, then wheel art, and
+   settle the voice and the look on them.
+2. Write the chapters marked ready, the internals first. Each is a pull
+   request to review.
+3. Write the rest as KoraOS gets there, submit the books, and order a sample.
